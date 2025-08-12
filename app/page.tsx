@@ -1,7 +1,12 @@
 "use client";
 
+import dynamic from 'next/dynamic'
+const DynamicMethods = dynamic(
+  () => import('@/app/components/Methods'),
+  { ssr: false }
+);
+
 import { DynamicWidget } from "@/lib/dynamic";
-import DynamicMethods from "@/app/components/Methods";
 import { useDarkMode } from "@/lib/useDarkMode";
 import Image from "next/image";
 

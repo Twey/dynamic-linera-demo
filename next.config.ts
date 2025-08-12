@@ -3,21 +3,17 @@ import path from "path";
 
 const nextConfig: NextConfig = {
   webpack: (config, { isServer }) => {
-    config.externals.push("pino-pretty", "lokijs", "encoding");
+    config.externals = {
+      "pino-pretty": "pino-pretty",
+      "lokijs": "lokijs",
+      "encoding": "encoding",
+      "linera_client": "@linera/client",
+    };
 
     // Handle WASM files
     config.experiments = {
       ...config.experiments,
-      asyncWebAssembly: true,
-      topLevelAwait: true,
-      layers: true,
     };
-
-    // Configure WASM and related files loader
-    config.module.rules.push({
-      test: /\.wasm$/,
-      type: "webassembly/async",
-    });
 
     // Handle symlinked files
     config.resolve.symlinks = true;
@@ -34,6 +30,9 @@ const nextConfig: NextConfig = {
       process: false,
     };
 
+    // Leave `import.meta` alone for the browser to handle
+    config.module.parser.javascript.importMeta = false;
+
     // Fix MetaMask SDK React Native dependency issue
     config.resolve.alias = {
       ...config.resolve.alias,
@@ -43,11 +42,6 @@ const nextConfig: NextConfig = {
         "public/js/@linera/client/linera_web.js"
       ),
     };
-
-    // External modules - CRITICAL: @linera/client must NOT be bundled
-    if (!isServer) {
-      config.externals = [...(config.externals || []), "@linera/client"];
-    }
 
     return config;
   },
